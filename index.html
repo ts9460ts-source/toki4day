@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冬期講習 1年数学（標準）｜【第4日】場合の数と確率 ヒント＆練習ボード</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --color-target: #0d9488;     /* ティール: 求める事象 A */
+      --color-complement: #e11d48; /* ローズ: 余事象 Aバー / 除外 */
+      --color-sample: #2563eb;     /* ブルー: 試行結果 / 注目 */
+      --color-ok: #10b981;         /* エメラルド */
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .katex { font-size: 1.04em; }
+
+    /* アコーディオンのスムーズ開閉 */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease-out;
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+    }
+
+    /* スライダーのカスタマイズ */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0d9488;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    input[type="range"].slider-rose::-webkit-slider-thumb {
+      background: #e11d48;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0d9488;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    input[type="range"].slider-rose::-moz-range-thumb {
+      background: #e11d48;
+    }
+
+    /* レスポンシブCanvas */
+    .sim-canvas {
+      display: block;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    /* タブスクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       ヘッダー（進捗バッジ・70分タイマー・タブ切り替え）
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+            数A
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">
+              冬期講習 1年数学（標準）｜【第4日】場合の数と確率
+            </h1>
+            <p class="text-xs text-slate-500">予習課題（解答開閉可）＆目標課題（ヒントのみ・解答は講義で確認）</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- 進捗バッジ -->
+          <div id="progress-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+            目標課題 <span id="progress-count">0</span>/3 完了（小問 <span id="progress-subcount">0</span>/6）
+          </div>
+          <!-- 70分タイマー＆タイムライン開閉ボタン -->
+          <button type="button" id="toggle-timeline-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="header-timer-text">70分タイマー</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 折りたたみ式：70分タイマー＆タイムライン目安 -->
+      <div id="timeline-panel" class="hidden mt-3 pt-3 border-t border-slate-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div class="flex-1">
+            <div class="text-[11px] font-bold text-slate-500 mb-1.5">本日の70分タイムライン目安</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-white rounded-lg p-2 border border-slate-200 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px] shrink-0">0〜20分</span>
+                <span class="text-slate-700 font-medium">予習課題1〜3（解答を開いて確認）</span>
+              </div>
+              <div class="bg-teal-50 rounded-lg p-2 border border-teal-200 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold text-[10px] shrink-0">20〜50分</span>
+                <span class="text-teal-900 font-semibold">目標課題①〜③にチャレンジ</span>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-slate-200 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold text-[10px] shrink-0">50〜70分</span>
+                <span class="text-slate-700 font-medium">講義で答え合わせ・振り返り</span>
+              </div>
+            </div>
+          </div>
+          <!-- タイマー操作 -->
+          <div class="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-slate-200 shrink-0">
+            <div class="font-mono text-xl font-bold text-slate-800 w-16 text-center" id="timer-display">70:00</div>
+            <button type="button" id="timer-start-btn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">開始</button>
+            <button type="button" id="timer-25-btn" class="px-2 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold border border-teal-200 transition" title="演習時間25分にセット">25分</button>
+            <button type="button" id="timer-reset-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">戻す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ切り替えナビゲーション -->
+    <nav class="bg-slate-50 border-t border-slate-200">
+      <div class="max-w-5xl mx-auto px-2 sm:px-4 flex overflow-x-auto no-scrollbar gap-1 py-1.5" role="tablist">
+        <button type="button" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-teal-700 shadow-sm border border-teal-200" data-tab="prep">
+          <span>📖 予習課題</span>
+          <span class="hidden sm:inline text-xs font-normal text-slate-500">解答開閉可</span>
+        </button>
+        <button type="button" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-white/70" data-tab="p1">
+          <span>① 箱とサイコロ</span>
+          <span class="hidden sm:inline text-xs font-normal text-slate-500">2025年[5]</span>
+        </button>
+        <button type="button" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-white/70" data-tab="p2">
+          <span>② カード最大最小</span>
+          <span class="hidden sm:inline text-xs font-normal text-slate-500">2024年[5]</span>
+        </button>
+        <button type="button" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-white/70" data-tab="p3">
+          <span>③ 玉の色と数字</span>
+          <span class="hidden sm:inline text-xs font-normal text-slate-500">2023年[5]</span>
+        </button>
+        <button type="button" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-white/70" data-tab="reflect">
+          <span>📝 振り返りシート</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       メインコンテンツ
+       ========================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- 共通案内バー -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-700">このアプリの使い方：</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span><strong>予習課題</strong>はボタンで解答・解説を開いて確認できます</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span><strong>目標課題①〜③</strong>はヒントと実験Canvasのみ（解答は講義で確認）</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span>各問題でつまずいたら対応する予習課題へジャンプできます</span>
+    </div>
+
+    <!-- ==================== タブ0：予習課題（解答・解説を開閉可） ==================== -->
+    <section id="tab-prep" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200 mb-1">A. 予習問題（確認問題）｜講義冒頭解説用</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">予習課題1〜3（解答を開いて確認できます）</h2>
+            <p class="text-xs text-slate-500 mt-1">まず自分で解いてから、「解答・解説を開く」をタップして手順を確かめましょう。目標課題①〜③とそれぞれ対応しています。</p>
+          </div>
+        </div>
+
+        <!-- 予習問題1 -->
+        <div id="prep-card-1" class="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 bg-slate-50/70 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-white text-xs font-bold">予習問題1</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">サイコロの目に応じて箱P・Qに玉を入れる試行</h3>
+            </div>
+            <button type="button" class="target-jump-btn px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold border border-teal-200 transition" data-tab="p1">→ 対応：目標①へ</button>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200 text-sm leading-relaxed space-y-2.5">
+            <p>空の箱Pと箱Qがある。1個のサイコロを投げる試行を行い、出た目に応じて次のように玉を入れる。</p>
+            <ul class="list-disc pl-5 space-y-1 text-slate-700">
+              <li><strong>「1, 2」の目</strong>：箱Pと箱Qの<strong>両方</strong>に玉を1個ずつ入れる</li>
+              <li><strong>「3」の目</strong>：箱P<strong>だけ</strong>に玉を1個入れる</li>
+              <li><strong>「4, 5, 6」の目</strong>：箱Q<strong>だけ</strong>に玉を1個入れる</li>
+            </ul>
+            <!-- Canvas: 予習1 ルール図 -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <canvas id="canvas-prep-rules" class="sim-canvas" data-height="118"></canvas>
+            </div>
+            <p>箱Pに入っている玉の個数を $p$、箱Qに入っている玉の個数を $q$ とするとき、次の確率を求めよ。<br>
+              <strong>(1)</strong> 1回の試行で、箱Qに玉が1個入る確率を求めよ。<br>
+              <strong>(2)</strong> 2回の試行を行ったとき、$p=q$ となる確率を求めよ。
+            </p>
+          </div>
+
+          <!-- 解答・解説アコーディオン（開閉可） -->
+          <div class="accordion-item rounded-xl border border-emerald-200 bg-emerald-50/40" data-prep-ans="prep1">
+            <button type="button" class="prep-acc-trigger w-full px-4 py-3 flex items-center justify-between text-left text-sm font-bold text-emerald-900 hover:bg-emerald-50 rounded-xl transition">
+              <span>✅ 解答・解説を開く（予習問題1）</span>
+              <svg class="accordion-chevron w-4 h-4 shrink-0 ml-2 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 py-3.5 text-sm text-slate-700 leading-relaxed border-t border-emerald-100 bg-white rounded-b-xl space-y-2.5">
+                  <p class="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    1回の試行における各場合の確率：「1, 2の目」$\dfrac{2}{6}=\dfrac{1}{3}$ ／ 「3の目」$\dfrac{1}{6}$ ／ 「4, 5, 6の目」$\dfrac{3}{6}=\dfrac{1}{2}$
+                  </p>
+                  <div>
+                    <div class="font-bold text-emerald-800">(1) 答え：$\dfrac{5}{6}$</div>
+                    <p>箱Qに玉が1個入るのは、「1, 2の目」または「4, 5, 6の目」が出るときであるから、<br>
+                    $\dfrac{1}{3} + \dfrac{1}{2} = \mathbf{\dfrac{5}{6}}$</p>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <div class="font-bold text-emerald-800">(2) 答え：$\dfrac{5}{18}$</div>
+                    <p>2回の試行で $p=q$ となるのは、次の2つのケースに限られる。</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                      <li><strong>ケース① $(p=2, q=2)$</strong>：2回とも「1, 2の目」が出る場合<br>$\Rightarrow \left(\dfrac{1}{3}\right)^2 = \dfrac{1}{9}$</li>
+                      <li><strong>ケース② $(p=1, q=1)$</strong>：「3の目」と「4, 5, 6の目」が1回ずつ出る場合（順序2通り）<br>$\Rightarrow 2 \times \dfrac{1}{6} \times \dfrac{1}{2} = \dfrac{1}{6}$</li>
+                    </ul>
+                    <p class="pt-1">よって、求める確率は $\dfrac{1}{9} + \dfrac{1}{6} = \mathbf{\dfrac{5}{18}}$</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 予習問題2 -->
+        <div id="prep-card-2" class="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 bg-slate-50/70 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-white text-xs font-bold">予習問題2</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">8枚のカードから4枚：最大値 $M$ と最小値 $m$</h3>
+            </div>
+            <button type="button" class="target-jump-btn px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold border border-teal-200 transition" data-tab="p2">→ 対応：目標②へ</button>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200 text-sm leading-relaxed space-y-2">
+            <p>1から8までの数字が1つずつ書かれた8枚のカードから、同時に4枚を取り出す。取り出した4枚のカードに書かれた数字の最大値を $M$、最小値を $m$ とする。</p>
+            <p><strong>(1)</strong> 最大値が $M=6$ となる確率を求めよ。<br>
+               <strong>(2)</strong> 最大値と最小値の和が $M+m=9$ となる確率を求めよ。</p>
+          </div>
+
+          <!-- 解答・解説アコーディオン（開閉可） -->
+          <div class="accordion-item rounded-xl border border-emerald-200 bg-emerald-50/40" data-prep-ans="prep2">
+            <button type="button" class="prep-acc-trigger w-full px-4 py-3 flex items-center justify-between text-left text-sm font-bold text-emerald-900 hover:bg-emerald-50 rounded-xl transition">
+              <span>✅ 解答・解説を開く（予習問題2）</span>
+              <svg class="accordion-chevron w-4 h-4 shrink-0 ml-2 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 py-3.5 text-sm text-slate-700 leading-relaxed border-t border-emerald-100 bg-white rounded-b-xl space-y-2.5">
+                  <p class="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    8枚のカードから同時に4枚を取り出す方法は、全部で ${}_8\mathrm{C}_4 = \dfrac{8 \times 7 \times 6 \times 5}{4 \times 3 \times 2 \times 1} = 70$ 通り。
+                  </p>
+                  <div>
+                    <div class="font-bold text-emerald-800">(1) 答え：$\dfrac{1}{7}$</div>
+                    <p>最大値 $M=6$ となるのは、「6」を必ず1枚取り出し、残りの3枚を「1, 2, 3, 4, 5」の5枚から選ぶときであるから、${}_5\mathrm{C}_3 = 10$ 通り。<br>
+                    よって、求める確率は $\dfrac{10}{70} = \mathbf{\dfrac{1}{7}}$</p>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <div class="font-bold text-emerald-800">(2) 答え：$\dfrac{11}{35}$</div>
+                    <p>4枚取り出すので $M - m \ge 3$ である。$M+m=9$ を満たす $(m, M)$ の組を調べると、</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                      <li>$(m, M) = (1, 8)$：残りの2枚を「2〜7」の6枚から選ぶ $\Rightarrow {}_6\mathrm{C}_2 = 15$ 通り</li>
+                      <li>$(m, M) = (2, 7)$：残りの2枚を「3〜6」の4枚から選ぶ $\Rightarrow {}_4\mathrm{C}_2 = 6$ 通り</li>
+                      <li>$(m, M) = (3, 6)$：残りの2枚を「4, 5」の2枚から選ぶ $\Rightarrow {}_2\mathrm{C}_2 = 1$ 通り</li>
+                      <li>$(m, M) = (4, 5)$：間にカードがなく不適</li>
+                    </ul>
+                    <p class="pt-1">以上より $15+6+1=22$ 通りであるから、求める確率は $\dfrac{22}{70} = \mathbf{\dfrac{11}{35}}$</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 予習問題3 -->
+        <div id="prep-card-3" class="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 bg-slate-50/70 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-white text-xs font-bold">予習問題3</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">7個の玉から3個：同色＆数字の和</h3>
+            </div>
+            <button type="button" class="target-jump-btn px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold border border-teal-200 transition" data-tab="p3">→ 対応：目標③へ</button>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200 text-sm leading-relaxed space-y-2">
+            <p>袋の中に合計7個の玉が入っている。そのうち<strong>青玉は3個</strong>（他の色の玉は4個）である。また、7個の玉に書かれた数字の内訳は、<strong>「1」が3個、「2」が2個、「3」が2個</strong>である。</p>
+            <p>この袋から同時に3個の玉を取り出すとき、次の確率を求めよ。<br>
+              <strong>(1)</strong> 取り出した3個がすべて青玉である確率を求めよ。<br>
+              <strong>(2)</strong> 取り出した3個の玉に書かれた数字の和が、<strong>4になる確率</strong>と<strong>5になる確率</strong>をそれぞれ求めよ。
+            </p>
+            <p class="text-[11px] text-slate-400">※色と数字の対応は問題冊子を参照してください（(1)は色のみ、(2)は数字の個数のみで求まります）。</p>
+          </div>
+
+          <!-- 解答・解説アコーディオン（開閉可） -->
+          <div class="accordion-item rounded-xl border border-emerald-200 bg-emerald-50/40" data-prep-ans="prep3">
+            <button type="button" class="prep-acc-trigger w-full px-4 py-3 flex items-center justify-between text-left text-sm font-bold text-emerald-900 hover:bg-emerald-50 rounded-xl transition">
+              <span>✅ 解答・解説を開く（予習問題3）</span>
+              <svg class="accordion-chevron w-4 h-4 shrink-0 ml-2 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 py-3.5 text-sm text-slate-700 leading-relaxed border-t border-emerald-100 bg-white rounded-b-xl space-y-2.5">
+                  <p class="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    7個の玉をすべて区別すると、同時に3個を取り出す方法は ${}_7\mathrm{C}_3 = \dfrac{7 \times 6 \times 5}{3 \times 2 \times 1} = 35$ 通り。
+                  </p>
+                  <div>
+                    <div class="font-bold text-emerald-800">(1) 答え：$\dfrac{1}{35}$</div>
+                    <p>青玉3個から3個を取り出すのは ${}_3\mathrm{C}_3 = 1$ 通りであるから、求める確率は $\mathbf{\dfrac{1}{35}}$</p>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <div class="font-bold text-emerald-800">(2) 答え：和が4 → $\dfrac{6}{35}$ ／ 和が5 → $\dfrac{9}{35}$</div>
+                    <p>数字の内訳は「1」が3個、「2」が2個、「3」が2個である。</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                      <li><strong>和が4になる場合</strong>：数の組は $\{1, 1, 2\}$ のみであるから、${}_3\mathrm{C}_2 \times {}_2\mathrm{C}_1 = 3 \times 2 = 6$ 通り。よって確率は $\mathbf{\dfrac{6}{35}}$</li>
+                      <li><strong>和が5になる場合</strong>：数の組は $\{1, 1, 3\}$ と $\{1, 2, 2\}$ の2通り。それぞれ ${}_3\mathrm{C}_2 \times {}_2\mathrm{C}_1 = 6$ 通り、${}_3\mathrm{C}_1 \times {}_2\mathrm{C}_2 = 3 \times 1 = 3$ 通りより計9通り。よって確率は $\mathbf{\dfrac{9}{35}}$</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ1：目標問題① 2025年[5] 箱A・Bとサイコロ ==================== -->
+    <section id="tab-p1" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-200 mb-1">目標問題①（2025年[5]）</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">サイコロの目に応じて箱A・Bに玉を入れる確率</h2>
+          </div>
+          <span class="text-[11px] bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-lg">
+            解答は講義で確認！まずは実験＆ヒントで考えよう
+          </span>
+        </div>
+
+        <!-- STEP 1：(1) -->
+        <div id="step-p1-1" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4"></div>
+
+        <!-- 区切りバナー -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-slate-200"></div>
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-200">
+            ↓ (1) が終わったら次へ（STEP 2）
+          </span>
+          <div class="flex-1 h-px bg-slate-200"></div>
+        </div>
+
+        <!-- STEP 2：(2) -->
+        <div id="step-p1-2" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+          <div id="step-p1-2-top" class="space-y-4"></div>
+
+          <!-- インタラクティブ Canvas：箱A・B サイコロ試行実験 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">🎲 インタラクティブCanvas：箱A・Bに玉を入れる実験</h3>
+                <p class="text-xs text-slate-500">実際にサイコロを振って、箱Aと箱Bに玉がどう入るか体感しよう（理論上の確率は非表示）。</p>
+              </div>
+              <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200 gap-1 shrink-0">
+                <button type="button" class="p1-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition" data-mode="once">(1) 1回で a=1</button>
+                <button type="button" class="p1-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition" data-mode="twice">(2) 2回で a=b</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                <canvas id="canvas-p1" class="sim-canvas" data-height="265"></canvas>
+              </div>
+              <div class="lg:col-span-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-700">直前の結果：</span>
+                  <span id="p1-last-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">まだ振っていません</span>
+                </div>
+
+                <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-200 space-y-2.5">
+                  <div class="text-xs font-bold text-indigo-800">⚡ シミュレーション（実験割合のみ表示）</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" id="p1-roll-1" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition">1回試す</button>
+                    <button type="button" id="p1-roll-20" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+20回</button>
+                    <button type="button" id="p1-roll-100" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">+100回</button>
+                    <button type="button" id="p1-roll-reset" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">0に戻す</button>
+                  </div>
+                  <div class="bg-white rounded-lg p-2.5 border border-indigo-100 text-xs space-y-1">
+                    <div class="flex justify-between"><span>試行回数 / 条件一致：</span><strong id="p1-sim-counts" class="font-mono">0回 / 0回</strong></div>
+                    <div class="flex justify-between"><span>実験の割合（目安）：</span><strong id="p1-sim-rate" class="font-mono text-blue-700">--%</strong></div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-1">
+                      <div id="p1-sim-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+                  💡 実験を繰り返すと、<strong>どんなときに $a=b$ が成立したか</strong>が見えてきます。理論上の確率はノートに計算して講義で確かめましょう！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 講義前の自己点検チェック（採点なし） -->
+          <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-4 space-y-2.5">
+            <div class="text-xs font-bold text-indigo-700">🧐 講義の答え合わせ前に確認したいチェック（採点なし）</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-indigo-100 cursor-pointer hover:bg-indigo-50/50 transition">
+                <input type="checkbox" class="p1-precheck w-4 h-4 accent-indigo-600" data-key="rule">
+                <span>1回ごとの目の確率（1 / 2,3 / 4,5,6）を整理した</span>
+              </label>
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-indigo-100 cursor-pointer hover:bg-indigo-50/50 transition">
+                <input type="checkbox" class="p1-precheck w-4 h-4 accent-indigo-600" data-key="case_check">
+                <span>$a=b$ になる2つのケース $(a=2,b=2)$ と $(a=1,b=1)$ を分けた</span>
+              </label>
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-indigo-100 cursor-pointer hover:bg-indigo-50/50 transition">
+                <input type="checkbox" class="p1-precheck w-4 h-4 accent-indigo-600" data-key="order2">
+                <span>異なる目が出る順序（1回目・2回目の入れ替わり）を忘れないようにした</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="step-p1-2-bottom" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ2：目標問題② 2024年[5] カードの最大値・最小値 ==================== -->
+    <section id="tab-p2" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-200 mb-1">目標問題②（2024年[5]）</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">9枚のカードから5枚：最大値 $M$ と最小値 $m$</h2>
+          </div>
+          <span class="text-[11px] bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-lg">
+            カードをタップして「間にある枚数」を確かめよう
+          </span>
+        </div>
+
+        <!-- STEP 1：(1) -->
+        <div id="step-p2-1" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4"></div>
+
+        <!-- 区切りバナー -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-slate-200"></div>
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-200">
+            ↓ (1) が終わったら次へ（STEP 2）
+          </span>
+          <div class="flex-1 h-px bg-slate-200"></div>
+        </div>
+
+        <!-- STEP 2：(2) -->
+        <div id="step-p2-2" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+          <div id="step-p2-2-top" class="space-y-4"></div>
+
+          <!-- インタラクティブ Canvas：1〜9のカード選択＆5枚取り出し実験 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">🃏 インタラクティブCanvas：9枚のカード（タップ選択＆実験）</h3>
+                <p class="text-xs text-slate-500"><strong>1〜9のカードをタップ（最大5枚）</strong>すると、最小値 $m$・最大値 $M$・和 $M+m$・間のカード枚数を確認できます。</p>
+              </div>
+              <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200 gap-1 shrink-0">
+                <button type="button" class="p2-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition" data-mode="m5">(1) M=5</button>
+                <button type="button" class="p2-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition" data-mode="sum10">(2) M+m=10</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <canvas id="canvas-p2" class="sim-canvas cursor-pointer" data-height="220"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="p2-draw-1" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">ランダムに5枚引く</button>
+                <button type="button" id="p2-draw-50" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+50回実験</button>
+                <button type="button" id="p2-clear-pick" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">選択クリア</button>
+                <button type="button" id="p2-reset-sim" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">回数リセット</button>
+              </div>
+              <span id="p2-last-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">まだ引いていません</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div id="p2-pick-info" class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-slate-700">
+                上のカードをタップして、2枚以上（または5枚）選んでみよう。
+              </div>
+              <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-200 space-y-1">
+                <div class="flex justify-between"><span>試行回数 / 条件一致：</span><strong id="p2-sim-counts" class="font-mono">0回 / 0回</strong></div>
+                <div class="flex justify-between"><span>実験の割合（目安）：</span><strong id="p2-sim-rate" class="font-mono text-blue-700">--%</strong></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                  <div id="p2-sim-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="text-[10px] text-slate-400 text-right">※理論確率・組合せの総数は講義で確認します</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- (m, M) の組チェックメモ（採点なし・講義で確認） -->
+          <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-indigo-700">✍️ $M+m=10$ となる $(m, M)$ の組メモ（自動保存・採点なし）</div>
+              <span class="text-[11px] text-indigo-600 bg-white px-2 py-0.5 rounded-full border border-indigo-200">答え合わせは講義で！</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <label class="bg-white rounded-xl p-2.5 border border-indigo-100 flex flex-col gap-1.5">
+                <span class="font-bold text-slate-700">$(m, M) = (1, 9)$</span>
+                <select class="p2-pair-select px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-indigo-700" data-pair="1-9">
+                  <option value="">未判定</option>
+                  <option value="ok">5枚つくれる</option>
+                  <option value="ng">不適（足りない）</option>
+                </select>
+              </label>
+              <label class="bg-white rounded-xl p-2.5 border border-indigo-100 flex flex-col gap-1.5">
+                <span class="font-bold text-slate-700">$(m, M) = (2, 8)$</span>
+                <select class="p2-pair-select px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-indigo-700" data-pair="2-8">
+                  <option value="">未判定</option>
+                  <option value="ok">5枚つくれる</option>
+                  <option value="ng">不適（足りない）</option>
+                </select>
+              </label>
+              <label class="bg-white rounded-xl p-2.5 border border-indigo-100 flex flex-col gap-1.5">
+                <span class="font-bold text-slate-700">$(m, M) = (3, 7)$</span>
+                <select class="p2-pair-select px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-indigo-700" data-pair="3-7">
+                  <option value="">未判定</option>
+                  <option value="ok">5枚つくれる</option>
+                  <option value="ng">不適（足りない）</option>
+                </select>
+              </label>
+              <label class="bg-white rounded-xl p-2.5 border border-indigo-100 flex flex-col gap-1.5">
+                <span class="font-bold text-slate-700">$(m, M) = (4, 6)$</span>
+                <select class="p2-pair-select px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-indigo-700" data-pair="4-6">
+                  <option value="">未判定</option>
+                  <option value="ok">5枚つくれる</option>
+                  <option value="ng">不適（足りない）</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div id="step-p2-2-bottom" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ3：目標問題③ 2023年[5] 9個の玉から3個 ==================== -->
+    <section id="tab-p3" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-200 mb-1">目標問題③（2023年[5]）</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">9個の玉から3個：同色＆数字の和</h2>
+          </div>
+          <span class="text-[11px] bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-lg">
+            玉をすべて区別して、数字の組を漏れなく見つけよう
+          </span>
+        </div>
+
+        <!-- STEP 1：(1) -->
+        <div id="step-p3-1" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4"></div>
+
+        <!-- 区切りバナー -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-slate-200"></div>
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-200">
+            ↓ (1) が終わったら次へ（STEP 2）
+          </span>
+          <div class="flex-1 h-px bg-slate-200"></div>
+        </div>
+
+        <!-- STEP 2：(2) -->
+        <div id="step-p3-2" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+          <div id="step-p3-2-top" class="space-y-4"></div>
+
+          <!-- インタラクティブ Canvas：9個の玉から3個取り出す実験 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">🔮 インタラクティブCanvas：9個の玉から3個を引く実験</h3>
+                <p class="text-xs text-slate-500">「色で見る（赤4・他5）」と「数字で見る（1×3, 2×3, 3×2, 4×1）」を切り替えて、実験してみよう（理論値非表示）。</p>
+              </div>
+              <div class="flex flex-wrap items-center bg-slate-100 rounded-xl p-1 border border-slate-200 gap-1 shrink-0">
+                <button type="button" class="p3-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition" data-mode="red3">(1) 3個とも赤</button>
+                <button type="button" class="p3-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition" data-mode="sum4">(2) 和が4</button>
+                <button type="button" class="p3-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition" data-mode="sum5">(2) 和が5</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <canvas id="canvas-p3" class="sim-canvas" data-height="250"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="p3-draw-1" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">1回引く</button>
+                <button type="button" id="p3-draw-50" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+50回実験</button>
+                <button type="button" id="p3-reset-sim" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">0に戻す</button>
+              </div>
+              <span id="p3-last-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">まだ引いていません</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <!-- 数字3つの和エクスプローラー -->
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+                <div class="font-bold text-slate-700">🔢 数字の組を試す（3つタップして和を確認）</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" class="p3-digit-btn px-3 py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-bold text-slate-800 transition" data-digit="1">1 <span class="text-[10px] text-slate-400">(3個)</span></button>
+                  <button type="button" class="p3-digit-btn px-3 py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-bold text-slate-800 transition" data-digit="2">2 <span class="text-[10px] text-slate-400">(3個)</span></button>
+                  <button type="button" class="p3-digit-btn px-3 py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-bold text-slate-800 transition" data-digit="3">3 <span class="text-[10px] text-slate-400">(2個)</span></button>
+                  <button type="button" class="p3-digit-btn px-3 py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-bold text-slate-800 transition" data-digit="4">4 <span class="text-[10px] text-slate-400">(1個)</span></button>
+                  <button type="button" id="p3-clear-digits" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-semibold transition">クリア</button>
+                </div>
+                <div class="bg-white rounded-lg px-2.5 py-2 border border-slate-200 flex items-center justify-between gap-2">
+                  <span>選択中：<strong id="p3-picked-digits" class="font-mono text-indigo-700">未選択</strong></span>
+                  <span>和：<strong id="p3-picked-sum" class="font-mono text-teal-700">--</strong></span>
+                </div>
+              </div>
+
+              <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-200 space-y-1.5 flex flex-col justify-center">
+                <div class="flex justify-between"><span>試行回数 / 条件一致：</span><strong id="p3-sim-counts" class="font-mono">0回 / 0回</strong></div>
+                <div class="flex justify-between"><span>実験の割合（目安）：</span><strong id="p3-sim-rate" class="font-mono text-blue-700">--%</strong></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                  <div id="p3-sim-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="text-[10px] text-slate-400 text-right">※玉の色と数字は問題冊子に合わせて確認してください（理論確率非表示）</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 考え方の整理メモ（採点なし・講義で確認） -->
+          <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-indigo-700">🤔 講義前の自分の予想メモ（採点なし・クリックで記録）</div>
+              <span class="text-[11px] text-indigo-600 bg-white px-2 py-0.5 rounded-full border border-indigo-200">答え合わせは講義で！</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-2">
+                <p class="text-sm font-medium text-slate-700">Q1. 和が5になる「3つの数の組」はいくつ見つかった？</p>
+                <div class="flex gap-2">
+                  <button type="button" class="p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50 transition" data-q="1" data-val="1通り">1通り</button>
+                  <button type="button" class="p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50 transition" data-q="1" data-val="2通り">2通り</button>
+                  <button type="button" class="p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50 transition" data-q="1" data-val="3通り以上">3通り以上</button>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-2">
+                <p class="text-sm font-medium text-slate-700">Q2. 数字が同じ玉が複数あるとき、取り出し方はどう数える？</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button type="button" class="p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50 transition" data-q="2" data-val="同じ数字は区別しない">同じ数字は区別せず1通り</button>
+                  <button type="button" class="p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50 transition" data-q="2" data-val="すべて区別してCで選ぶ">すべて区別して C で選ぶ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="step-p3-2-bottom" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ4：振り返りシート ==================== -->
+    <section id="tab-reflect" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 mb-1">【第4日】場合の数と確率 まとめ</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">振り返りシート＆チャット報告メモ</h2>
+          <p class="text-xs text-slate-500 mt-1">各問題で開いたヒント・小問チェック・自己評価・メモが自動で記録されます。講義前・終了時の報告に使ってください。</p>
+        </div>
+
+        <div id="reflect-summary" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <div class="text-sm font-bold text-slate-800">📌 今日「もう一度復習したい」と思ったポイント</div>
+          <div id="weak-points-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-sm font-bold text-indigo-900">💬 Zoom / Meet / Classroom 報告用テキスト</div>
+            <button type="button" id="copy-report-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="copy-report-label">ワンクリックコピー</span>
+            </button>
+          </div>
+          <textarea id="report-textarea" rows="3" readonly class="w-full p-3 rounded-xl border border-indigo-200 bg-white text-sm text-slate-700 font-mono focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" id="reset-all-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition">
+            記録をすべてリセットする
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-400">
+    冬期講習 1年数学（標準）【第4日】場合の数と確率｜※予習課題は解答開閉可。目標課題の解答・解説はオンライン講義で確認しましょう！
+  </footer>
+
+  <!-- リセット確認用カスタムモーダル（confirm()不使用） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-800">記録をリセットしますか？</h3>
+      <p class="text-sm text-slate-600">開いたヒントの履歴・取組チェック・自分の答えメモ・手ごたえ・つまずきポイントがすべて消去されます。</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="reset-cancel-btn" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">キャンセル</button>
+        <button type="button" id="reset-confirm-btn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JavaScript
+       ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. 目標問題・段階的ヒントデータ（解答・途中計算の数値は非掲載）
+    // =========================================================================
+    const PROBLEMS_DATA = {
+      p1: {
+        title: '① 箱とサイコロ（2025年[5]）',
+        sub1: {
+          problemHtml: `
+            <p class="mb-2">空の箱A、Bがある。1個のサイコロを投げる試行で、出た目に応じて次のように玉を入れる。</p>
+            <ul class="list-disc pl-5 text-slate-700 space-y-0.5 mb-2">
+              <li><strong>「1」の目</strong>：箱Aと箱Bの<strong>両方</strong>に玉を1個ずつ入れる</li>
+              <li><strong>「2, 3」の目</strong>：箱A<strong>だけ</strong>に玉を1個入れる</li>
+              <li><strong>「4, 5, 6」の目</strong>：箱B<strong>だけ</strong>に玉を1個入れる</li>
+            </ul>
+            <p>箱Aに入っている玉の個数を $a$、箱Bに入っている玉の個数を $b$ とする。<br>
+            <strong>(1)</strong> この試行を1回行ったとき、$a=1$ となる確率を求めよ。</p>
+          `,
+          hints: [
+            {
+              id: 'p1-1-h1',
+              badge: '💡 ヒント1【$a=1$ になる目】',
+              color: 'amber',
+              body: `1回の試行で箱Aに玉が入るのは、「両方に入る目」と「Aだけに入る目」の2種類。それぞれ何通りの目があるか書き出そう。`,
+              prepLinks: [{ target: 'prep-card-1', label: '予習問題1（解答確認可）へ' }]
+            },
+            {
+              id: 'p1-1-h2',
+              badge: '🔧 ヒント2【和の法則】',
+              color: 'sky',
+              body: `「1の目」と「2, 3の目」は同時には起きないので、それぞれの確率を<strong>足し算</strong>し、最後に約分しよう。`
+            }
+          ]
+        },
+        sub2: {
+          problemHtml: `<p><strong>(2)</strong> この試行を2回行ったとき、$a=b$ となる確率を求めよ。</p>`,
+          hints: [
+            {
+              id: 'p1-2-h1',
+              badge: '💡 ヒント1【$a=b$ になる2つのケース】',
+              color: 'amber',
+              body: `2回投げたあと、玉の個数が同じ（$a=b$）になるのは<strong>「両方2個（$a=2, b=2$）」</strong>と<strong>「両方1個（$a=1, b=1$）」</strong>の2つのケースしかないよ！`,
+              prepLinks: [{ target: 'prep-card-1', label: '予習問題1（解答確認可）へ' }]
+            },
+            {
+              id: 'p1-2-h2',
+              badge: '🔧 ヒント2【ケース①：$a=2, b=2$】',
+              color: 'sky',
+              body: `2回とも箱A・Bの両方に玉が入るには、1回目も2回目も<strong>どの目</strong>が出ればいいかな？ 独立な試行なので確率を<strong>掛け算</strong>しよう。`
+            },
+            {
+              id: 'p1-2-h3',
+              badge: '🔍 ヒント3【ケース②：$a=1, b=1$ の順序に注意！】',
+              color: 'indigo',
+              body: `「Aだけに入る目」と「Bだけに入る目」が1回ずつ出ればよい。<strong>（1回目がA, 2回目がB）</strong>と<strong>（1回目がB, 2回目がA）</strong>の<strong>2通り</strong>あることに注意し、ケース①と②を最後に足そう！`
+            }
+          ]
+        }
+      },
+
+      p2: {
+        title: '② カード最大最小（2024年[5]）',
+        sub1: {
+          problemHtml: `
+            <p>1から9までの数字が1つずつ書かれた9枚のカードから、同時に5枚を取り出す。取り出した5枚のカードに書かれた数字の最大値を $M$、最小値を $m$ とする。<br>
+            <strong>(1)</strong> 最大値が $M=5$ となる確率を求めよ。</p>
+          `,
+          hints: [
+            {
+              id: 'p2-1-h1',
+              badge: '💡 ヒント1【全体の分母】',
+              color: 'amber',
+              body: `同時に5枚取り出すので順番は関係ない。全体の選び方は \${}_9\\mathrm{C}_5$ 通り！ 計算をラクにするには、\${}_9\\mathrm{C}_5 = {}_9\\mathrm{C}_4$ を使うと速いよ。`,
+              prepLinks: [{ target: 'prep-card-2', label: '予習問題2（解答確認可）へ' }]
+            },
+            {
+              id: 'p2-1-h2',
+              badge: '🔧 ヒント2【最大値 $M=5$ の条件】',
+              color: 'sky',
+              body: `「5」のカードを<strong>必ず1枚取り出し</strong>、残りの4枚を「5より小さいカード（1〜4）」から選ばなければならない。選び方は何通りあるか考えよう！`
+            }
+          ]
+        },
+        sub2: {
+          problemHtml: `<p><strong>(2)</strong> 最大値と最小値の和が $M+m=10$ となる確率を求めよ。</p>`,
+          hints: [
+            {
+              id: 'p2-2-h1',
+              badge: '💡 ヒント1【$(m, M)$ の組を書き出す】',
+              color: 'amber',
+              body: `まず $M+m=10$（かつ $m < M$）を満たす組 $(m, M)$ をすべて挙げよう。ただし、合計<strong>5枚</strong>取り出すので $M-m \\ge 4$ である必要があるよ！`,
+              prepLinks: [{ target: 'prep-card-2', label: '予習問題2（解答確認可）へ' }]
+            },
+            {
+              id: 'p2-2-h2',
+              badge: '🔧 ヒント2【間のカードから残り3枚を選ぶ】',
+              color: 'sky',
+              body: `最小 $m$ と最大 $M$ の2枚を決めたら、<strong>残りの3枚は「$m$ と $M$ の間にあるカード」から組合せ C で選ぶ</strong>。下のCanvasでカードをタップして、間が何枚あるか確かめてみよう！`
+            },
+            {
+              id: 'p2-2-h3',
+              badge: '🔍 ヒント3【不適な組に注意＆仕上げ】',
+              color: 'indigo',
+              body: `間に3枚以上ないと5枚作れないため、<strong>不適になる組</strong>がないかチェックしよう。あり得る各ケースの場合の数を足し合わせて、全体の分母で割り、最後に約分！`
+            }
+          ]
+        }
+      },
+
+      p3: {
+        title: '③ 玉の色と数字（2023年[5]）',
+        sub1: {
+          problemHtml: `
+            <p>袋の中に合計9個の玉が入っている。そのうち<strong>赤玉は4個</strong>（他の色の玉は5個）である。また、9個の玉に書かれた数字の内訳は、<strong>「1」が3個、「2」が3個、「3」が2個、「4」が1個</strong>である。<br>
+            この袋から同時に3個の玉を取り出すとき、<br>
+            <strong>(1)</strong> 取り出した3個がすべて赤玉である確率を求めよ。</p>
+          `,
+          hints: [
+            {
+              id: 'p3-1-h1',
+              badge: '💡 ヒント1【玉はすべて区別する！】',
+              color: 'amber',
+              body: `同じ色や同じ数字があっても、<strong>確率を求めるときは9個の玉をすべて別物として区別</strong>して「同様に確からしい」状態を作る。分母は \${}_9\\mathrm{C}_3$！`,
+              prepLinks: [{ target: 'prep-card-3', label: '予習問題3（解答確認可）へ' }]
+            },
+            {
+              id: 'p3-1-h2',
+              badge: '🔧 ヒント2【分子：赤玉だけ選ぶ】',
+              color: 'sky',
+              body: `3個とも赤玉になる選び方は、赤玉4個の中から3個を選ぶ組合せ C で求め、分母と割ってしっかり約分しよう。`
+            }
+          ]
+        },
+        sub2: {
+          problemHtml: `<p><strong>(2)</strong> 取り出した3個の玉に書かれた数字の和が、<strong>4になる確率</strong>と<strong>5になる確率</strong>をそれぞれ求めよ。</p>`,
+          hints: [
+            {
+              id: 'p3-2-h1',
+              badge: '💡 ヒント1【数の組を整理する】',
+              color: 'amber',
+              body: `「どの数字の組み合わせなら和が4（または5）になるか」を、小さい順に漏れなく書き出そう。下の「数字の組を試す」ボタンを使うと見つけやすいよ！`,
+              prepLinks: [{ target: 'prep-card-3', label: '予習問題3（解答確認可）へ' }]
+            },
+            {
+              id: 'p3-2-h2',
+              badge: '🔧 ヒント2【それぞれの数字の個数から C で選ぶ】',
+              color: 'sky',
+              body: `内訳は「1が3個・2が3個・3が2個・4が1個」。たとえば同じ数字を複数使うときは、その数字の個数から \${}_n\\mathrm{C}_r$ で選び、異なる数字の選び方どうしを<strong>積の法則（×）</strong>で掛けよう！`
+            },
+            {
+              id: 'p3-2-h3',
+              badge: '🔍 ヒント3【ケースが複数あるときは足す】',
+              color: 'indigo',
+              body: `数の組が2種類以上あるときは、それぞれの場合の数を別々に求めて<strong>和の法則（＋）</strong>で合計し、全体の分母 \${}_9\\mathrm{C}_3$ で割って約分しよう。`
+            }
+          ]
+        }
+      }
+    };
+
+    const EVAL_OPTIONS = [
+      { key: 'self', label: '◎ 自信あり', cls: 'border-emerald-300 bg-emerald-50 text-emerald-800' },
+      { key: 'hint', label: '○ ヒントで考えた', cls: 'border-teal-300 bg-teal-50 text-teal-800' },
+      { key: 'retry', label: '△ 講義で聞きたい', cls: 'border-amber-300 bg-amber-50 text-amber-800' }
+    ];
+
+    const WEAK_POINTS = [
+      'ケース分け（a=2,b=2 と a=1,b=1）',
+      '異なる目が出る順序（×2の付け忘れ）',
+      '最大・最小を固定して間の枚数を選ぶ',
+      '不適な (m, M) の見抜き方',
+      '玉をすべて区別して C を使う',
+      '和が4・5になる数の組の書き出し'
+    ];
+
+    // =========================================================================
+    // 2. Canvas共通ヘルパー
+    // =========================================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function prepareCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const parent = canvas.parentElement;
+      const cssWidth = Math.max(260, parent.clientWidth - 16);
+      const cssHeight = parseInt(canvas.dataset.height || '260', 10);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      canvas.style.width = `${cssWidth}px`;
+      canvas.style.height = `${cssHeight}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+      return { canvas, ctx, w: cssWidth, h: cssHeight };
+    }
+
+    function drawSphere(ctx, cx, cy, r, fillMain, fillLight, fillDark, strokeColor, label, labelColor, lineWidth) {
+      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.32, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, fillLight);
+      grad.addColorStop(0.5, fillMain);
+      grad.addColorStop(1, fillDark);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth || 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = labelColor;
+      ctx.font = `bold ${Math.max(10, Math.round(r * 0.72))}px "Inter", "Noto Sans JP", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy + 1);
+    }
+
+    // サイコロ描画ヘルパー
+    function drawDie(ctx, x, y, size, value, accentColor) {
+      drawRoundRect(ctx, x, y, size, size, Math.max(6, size * 0.18));
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = accentColor || '#475569';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (!value) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `bold ${Math.round(size * 0.44)}px "Inter", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', x + size / 2, y + size / 2 + 1);
+        return;
+      }
+
+      const pips = {
+        1: [[0.5, 0.5]],
+        2: [[0.28, 0.28], [0.72, 0.72]],
+        3: [[0.26, 0.26], [0.5, 0.5], [0.74, 0.74]],
+        4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
+        5: [[0.26, 0.26], [0.74, 0.26], [0.5, 0.5], [0.26, 0.74], [0.74, 0.74]],
+        6: [[0.28, 0.24], [0.72, 0.24], [0.28, 0.5], [0.72, 0.5], [0.28, 0.76], [0.72, 0.76]]
+      };
+      const pr = Math.max(2.6, size * 0.088);
+      ctx.fillStyle = value === 1 ? '#e11d48' : '#1e293b';
+      (pips[value] || []).forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.arc(x + size * px, y + size * py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // =========================================================================
+    // 3. 状態管理（localStorage）
+    // =========================================================================
+    const STORAGE_KEY = 'winter_math_day4_prob_v2';
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        openedHints: {},
+        openedPrepAns: {},
+        subDone: { 'p1-1': false, 'p1-2': false, 'p2-1': false, 'p2-2': false, 'p3-1': false, 'p3-2': false },
+        subMemo: { 'p1-1': '', 'p1-2': '', 'p2-1': '', 'p2-2': '', 'p3-1': '', 'p3-2': '' },
+        evals: { p1: '', p2: '', p3: '' },
+        drafts: {
+          p1Checks: {},
+          p2Pairs: { '1-9': '', '2-8': '', '3-7': '', '4-6': '' },
+          p3Q1: '',
+          p3Q2: ''
+        },
+        weakPoints: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          openedHints: p.openedHints || {},
+          openedPrepAns: p.openedPrepAns || {},
+          subDone: Object.assign(def.subDone, p.subDone || {}),
+          subMemo: Object.assign(def.subMemo, p.subMemo || {}),
+          evals: Object.assign(def.evals, p.evals || {}),
+          drafts: {
+            p1Checks: (p.drafts && p.drafts.p1Checks) || {},
+            p2Pairs: Object.assign(def.drafts.p2Pairs, (p.drafts && p.drafts.p2Pairs) || {}),
+            p3Q1: (p.drafts && p.drafts.p3Q1) || '',
+            p3Q2: (p.drafts && p.drafts.p3Q2) || ''
+          },
+          weakPoints: Array.isArray(p.weakPoints) ? p.weakPoints : []
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateProgressUI();
+      renderReflection();
+    }
+
+    function renderMath(el) {
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(el || document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 4. タブ切り替え・タイマー・予習課題アコーディオン
+    // =========================================================================
+    let activeTab = 'prep';
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isActive = b.dataset.tab === tabId;
+        b.className = isActive
+          ? 'tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-teal-700 shadow-sm border border-teal-200'
+          : 'tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-white/70';
+      });
+
+      requestAnimationFrame(() => {
+        redrawAllCanvases();
+        renderMath(target);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.target-jump-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // 予習課題の解答・解説アコーディオン（開閉可・状態保存）
+    function syncPrepAccordions() {
+      document.querySelectorAll('[data-prep-ans]').forEach(item => {
+        const key = item.dataset.prepAns;
+        const isOpen = !!state.openedPrepAns[key];
+        item.classList.toggle('open', isOpen);
+        const span = item.querySelector('.prep-acc-trigger span');
+        if (span) {
+          const num = key.replace('prep', '');
+          span.textContent = isOpen ? `▲ 解答・解説を閉じる（予習問題${num}）` : `✅ 解答・解説を開く（予習問題${num}）`;
+        }
+      });
+    }
+
+    document.querySelectorAll('.prep-acc-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('[data-prep-ans]');
+        const key = item.dataset.prepAns;
+        const nowOpen = !item.classList.contains('open');
+        state.openedPrepAns[key] = nowOpen;
+        syncPrepAccordions();
+        if (nowOpen) renderMath(item);
+        saveState();
+      });
+    });
+
+    // 70分タイマー
+    let timerSeconds = 70 * 60;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById('timer-display');
+    const headerTimerText = document.getElementById('header-timer-text');
+    const timerStartBtn = document.getElementById('timer-start-btn');
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+      headerTimerText.textContent = timerInterval ? `残り ${m}:${s}` : '70分タイマー';
+    }
+
+    document.getElementById('toggle-timeline-btn').addEventListener('click', () => {
+      document.getElementById('timeline-panel').classList.toggle('hidden');
+    });
+
+    timerStartBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = '再開';
+      } else {
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerStartBtn.textContent = '終了';
+          }
+        }, 1000);
+        timerStartBtn.textContent = '停止';
+      }
+      updateTimerUI();
+    });
+
+    document.getElementById('timer-25-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 25 * 60;
+      timerStartBtn.textContent = '開始';
+      updateTimerUI();
+    });
+
+    document.getElementById('timer-reset-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 70 * 60;
+      timerStartBtn.textContent = '開始';
+      updateTimerUI();
+    });
+
+    // =========================================================================
+    // 5. 目標問題 STEP 1 / STEP 2 のUI描画
+    // =========================================================================
+    const COLOR_MAP = {
+      amber: { wrap: 'border-amber-200 bg-amber-50/40', head: 'text-amber-900 hover:bg-amber-50', body: 'border-amber-100 bg-white' },
+      sky: { wrap: 'border-sky-200 bg-sky-50/40', head: 'text-sky-900 hover:bg-sky-50', body: 'border-sky-100 bg-white' },
+      indigo: { wrap: 'border-indigo-200 bg-indigo-50/40', head: 'text-indigo-900 hover:bg-indigo-50', body: 'border-indigo-100 bg-white' }
+    };
+
+    function buildHintsHtml(hints) {
+      return hints.map(h => {
+        const c = COLOR_MAP[h.color] || COLOR_MAP.amber;
+        const isOpen = !!state.openedHints[h.id];
+        const prepLinksHtml = (h.prepLinks || []).map(l =>
+          `<button type="button" class="prep-jump-btn inline-flex items-center gap-1 mt-2 mr-2 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-slate-200 transition" data-target="${l.target}">↩ ${l.label}</button>`
+        ).join('');
+        return `
+          <div class="accordion-item rounded-xl border ${c.wrap} ${isOpen ? 'open' : ''}" data-hint-id="${h.id}">
+            <button type="button" class="accordion-trigger w-full px-4 py-3 flex items-center justify-between text-left text-sm font-bold ${c.head} rounded-xl transition">
+              <span>${h.badge}</span>
+              <svg class="accordion-chevron w-4 h-4 shrink-0 ml-2 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 py-3 text-sm text-slate-700 leading-relaxed border-t ${c.body} rounded-b-xl">
+                  ${h.body}
+                  ${prepLinksHtml ? `<div class="pt-1">${prepLinksHtml}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildMemoHtml(subKey) {
+      const val = (state.subMemo[subKey] || '').replace(/"/g, '&quot;');
+      return `
+        <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="memo-${subKey}" class="text-xs font-bold text-slate-700">✍️ 自分の答え・メモ（採点なし・講義で答え合わせ）</label>
+            <span class="text-[10px] text-slate-400">入力内容は自動保存されます</span>
+          </div>
+          <input type="text" id="memo-${subKey}" class="sub-memo-input w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" data-sub="${subKey}" value="${val}" placeholder="例：自分の答えや、講義で聞きたい疑問をメモしておこう">
+        </div>
+      `;
+    }
+
+    function bindAccordionAndPrepLinks(rootEl) {
+      rootEl.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.accordion-item');
+          const id = item.dataset.hintId;
+          const nowOpen = item.classList.toggle('open');
+          if (nowOpen) {
+            state.openedHints[id] = true;
+            renderMath(item);
+            saveState();
+          }
+        });
+      });
+      rootEl.querySelectorAll('.prep-jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab('prep');
+          const targetEl = document.getElementById(btn.dataset.target);
+          if (targetEl) {
+            setTimeout(() => {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              targetEl.classList.add('ring-2', 'ring-indigo-400');
+              setTimeout(() => targetEl.classList.remove('ring-2', 'ring-indigo-400'), 1800);
+            }, 60);
+          }
+        });
+      });
+    }
+
+    function buildCheckHtml(subKey, label) {
+      const checked = !!state.subDone[subKey];
+      return `
+        <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border cursor-pointer select-none transition ${checked ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+          <input type="checkbox" class="sub-done-chk w-4 h-4 accent-emerald-600 rounded" data-sub="${subKey}" ${checked ? 'checked' : ''}>
+          <span class="text-xs sm:text-sm font-bold">${label}</span>
+        </label>
+      `;
+    }
+
+    function renderProblemSteps(problemKey) {
+      const p = PROBLEMS_DATA[problemKey];
+
+      const s1El = document.getElementById(`step-${problemKey}-1`);
+      s1El.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">STEP 1</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">小問 (1)</h3>
+          </div>
+          <span class="text-[11px] text-slate-500">ヒントは1段ずつ開けます</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 text-sm sm:text-base leading-relaxed">
+          ${p.sub1.problemHtml}
+        </div>
+        <div class="space-y-2">
+          ${buildHintsHtml(p.sub1.hints)}
+        </div>
+        ${buildMemoHtml(`${problemKey}-1`)}
+        <div class="pt-1">
+          ${buildCheckHtml(`${problemKey}-1`, '(1) に取り組んだ／答えを控えた')}
+        </div>
+      `;
+      bindAccordionAndPrepLinks(s1El);
+
+      const s2Top = document.getElementById(`step-${problemKey}-2-top`);
+      s2Top.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">STEP 2</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">小問 (2)</h3>
+          </div>
+          <span class="text-[11px] text-slate-500">(2) 専用のヒント（いつでも開けます）</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 text-sm sm:text-base leading-relaxed">
+          ${p.sub2.problemHtml}
+        </div>
+        <div class="space-y-2">
+          ${buildHintsHtml(p.sub2.hints)}
+        </div>
+      `;
+      bindAccordionAndPrepLinks(s2Top);
+
+      const s2Bot = document.getElementById(`step-${problemKey}-2-bottom`);
+      const currentEval = state.evals[problemKey];
+      s2Bot.innerHTML = `
+        <div class="space-y-3">
+          ${buildMemoHtml(`${problemKey}-2`)}
+          <div class="pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            ${buildCheckHtml(`${problemKey}-2`, '(2) に取り組んだ／答えを控えた')}
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-600 mr-1">講義前の手ごたえ：</span>
+              ${EVAL_OPTIONS.map(opt => {
+                const active = currentEval === opt.key;
+                return `<button type="button" class="eval-btn px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? opt.cls + ' ring-2 ring-offset-1 ring-slate-300' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}" data-problem="${problemKey}" data-val="${opt.key}">${opt.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      bindAccordionAndPrepLinks(s2Bot);
+
+      [s1El, s2Bot].forEach(root => {
+        root.querySelectorAll('.sub-memo-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            state.subMemo[inp.dataset.sub] = inp.value;
+            saveState();
+          });
+        });
+        root.querySelectorAll('.sub-done-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            state.subDone[chk.dataset.sub] = chk.checked;
+            const lbl = chk.closest('label');
+            lbl.className = chk.checked
+              ? 'inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border cursor-pointer select-none transition bg-emerald-50 border-emerald-300 text-emerald-800'
+              : 'inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border cursor-pointer select-none transition bg-white border-slate-200 text-slate-700 hover:bg-slate-50';
+            saveState();
+          });
+        });
+      });
+
+      s2Bot.querySelectorAll('.eval-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.evals[btn.dataset.problem] = btn.dataset.val;
+          renderProblemSteps(btn.dataset.problem);
+          renderMath(document.getElementById(`tab-${btn.dataset.problem}`));
+          saveState();
+        });
+      });
+    }
+
+    function updateProgressUI() {
+      let subCount = 0;
+      Object.values(state.subDone).forEach(v => { if (v) subCount++; });
+      let probCount = 0;
+      ['p1', 'p2', 'p3'].forEach(k => {
+        if ((state.subDone[`${k}-1`] && state.subDone[`${k}-2`]) || state.evals[k]) probCount++;
+      });
+      document.getElementById('progress-count').textContent = probCount;
+      document.getElementById('progress-subcount').textContent = subCount;
+    }
+
+    // =========================================================================
+    // 6. Canvas描画①：予習問題1 ルール整理図
+    // =========================================================================
+    function drawPrepRules() {
+      if (activeTab !== 'prep') return;
+      const env = prepareCanvas('canvas-prep-rules');
+      if (!env) return;
+      const { ctx, w, h } = env;
+
+      const items = [
+        { eyes: '1, 2 の目', rule: 'PとQの両方に +1', bg: '#f0fdfa', border: '#0d9488', fg: '#0f766e', badge: 'P:+1 / Q:+1' },
+        { eyes: '3 の目', rule: '箱Pだけに +1', bg: '#eef2ff', border: '#6366f1', fg: '#4338ca', badge: 'P:+1 / Q:0' },
+        { eyes: '4, 5, 6 の目', rule: '箱Qだけに +1', bg: '#fff1f2', border: '#e11d48', fg: '#be123c', badge: 'P:0 / Q:+1' }
+      ];
+
+      const gap = 10;
+      const padX = 8;
+      const cardW = (w - padX * 2 - gap * 2) / 3;
+      const cardH = h - 18;
+
+      items.forEach((it, idx) => {
+        const x = padX + idx * (cardW + gap);
+        const y = 9;
+        drawRoundRect(ctx, x, y, cardW, cardH, 12);
+        ctx.fillStyle = it.bg;
+        ctx.fill();
+        ctx.strokeStyle = it.border;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = it.fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${w < 380 ? '11' : '13'}px "Inter", "Noto Sans JP", sans-serif`;
+        ctx.fillText(it.eyes, x + cardW / 2, y + cardH * 0.27);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = `${w < 380 ? '10' : '12'}px "Inter", "Noto Sans JP", sans-serif`;
+        ctx.fillText(it.rule, x + cardW / 2, y + cardH * 0.56);
+
+        drawRoundRect(ctx, x + Math.max(6, cardW * 0.12), y + cardH * 0.71, cardW - Math.max(12, cardW * 0.24), 21, 999);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = it.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = it.fg;
+        ctx.font = `bold ${w < 380 ? '9' : '11'}px "Inter", sans-serif`;
+        ctx.fillText(it.badge, x + cardW / 2, y + cardH * 0.71 + 10.5);
+      });
+    }
+
+    // =========================================================================
+    // 7. Canvas描画②：目標問題① 2025年[5] 箱A・B＆サイコロ（理論確率非表示）
+    // =========================================================================
+    let p1Mode = 'twice'; // 'once' | 'twice'
+    let p1Rolls = [];     // [d1] or [d1, d2]
+    let p1BoxA = 0;
+    let p1BoxB = 0;
+    let p1Trials = 0;
+    let p1Hits = 0;
+
+    function getP1RuleLabel(d) {
+      if (d === 1) return '両方+1';
+      if (d <= 3) return 'Aのみ+1';
+      return 'Bのみ+1';
+    }
+
+    function drawP1Canvas() {
+      if (activeTab !== 'p1') return;
+      const env = prepareCanvas('canvas-p1');
+      if (!env) return;
+      const { ctx, w, h } = env;
+
+      // 上段：サイコロ結果と操作ルール
+      const topH = 92;
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(p1Mode === 'once' ? '1回目のサイコロ（1→両方 / 2,3→A / 4,5,6→B）' : '1回目・2回目のサイコロ（1→両方 / 2,3→A / 4,5,6→B）', 14, 18);
+
+      const dieSize = 48;
+      if (p1Mode === 'once') {
+        const d1 = p1Rolls[0] || 0;
+        const dx = w / 2 - dieSize / 2;
+        drawDie(ctx, dx, 28, dieSize, d1, d1 === 1 ? '#0d9488' : (d1 ? (d1 <= 3 ? '#6366f1' : '#e11d48') : '#cbd5e1'));
+        if (d1) {
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 11px "Inter", "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`→ ${getP1RuleLabel(d1)}`, w / 2, 88);
+        }
+      } else {
+        const d1 = p1Rolls[0] || 0;
+        const d2 = p1Rolls[1] || 0;
+        const gap = Math.min(72, w * 0.22);
+        const x1 = w / 2 - dieSize - gap / 2;
+        const x2 = w / 2 + gap / 2;
+        drawDie(ctx, x1, 28, dieSize, d1, d1 === 1 ? '#0d9488' : (d1 ? (d1 <= 3 ? '#6366f1' : '#e11d48') : '#cbd5e1'));
+        drawDie(ctx, x2, 28, dieSize, d2, d2 === 1 ? '#0d9488' : (d2 ? (d2 <= 3 ? '#6366f1' : '#e11d48') : '#cbd5e1'));
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 18px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('→', w / 2, 28 + dieSize / 2);
+
+        if (d1 && d2) {
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 11px "Inter", "Noto Sans JP", sans-serif';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(`1回目:${getP1RuleLabel(d1)}`, x1 + dieSize / 2, 89);
+          ctx.fillText(`2回目:${getP1RuleLabel(d2)}`, x2 + dieSize / 2, 89);
+        }
+      }
+
+      // 下段：箱A と 箱B
+      const boxY = topH + 22;
+      const boxH = h - boxY - 20;
+      const boxGap = 24;
+      const boxW = Math.min(180, (w - 44 - boxGap) / 2);
+      const ax = w / 2 - boxGap / 2 - boxW;
+      const bx = w / 2 + boxGap / 2;
+
+      const drawBox = (x, label, count, borderCol, bgCol, ballMain, ballLight, ballDark) => {
+        // 箱ラベル
+        ctx.fillStyle = borderCol;
+        ctx.font = 'bold 13px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`${label}（${count}個）`, x + boxW / 2, boxY - 6);
+
+        // 箱本体（上面が開いたUI）
+        drawRoundRect(ctx, x, boxY, boxW, boxH, 16);
+        ctx.fillStyle = bgCol;
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // 箱の中の玉
+        const r = Math.min(20, boxH * 0.24);
+        const cy = boxY + boxH * 0.52;
+        if (count === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px "Inter", "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('空っぽ', x + boxW / 2, cy);
+        } else {
+          const span = Math.min(r * 2.5, (boxW - 36) / Math.max(1, count));
+          const sx = x + boxW / 2 - ((count - 1) * span) / 2;
+          for (let i = 0; i < count; i++) {
+            drawSphere(ctx, sx + i * span, cy, r, ballMain, ballLight, ballDark, '#1e293b', '玉', '#ffffff', 1.2);
+          }
+        }
+      };
+
+      drawBox(ax, '箱A（個数 a）', p1BoxA, '#4f46e5', '#eef2ff', '#6366f1', '#a5b4fc', '#3730a3');
+      drawBox(bx, '箱B（個数 b）', p1BoxB, '#e11d48', '#fff1f2', '#f43f5e', '#fda4af', '#9f1239');
+
+      // 比較表示
+      if (p1Rolls.length > 0) {
+        const isHit = p1Mode === 'once' ? p1BoxA === 1 : p1BoxA === p1BoxB;
+        ctx.fillStyle = isHit ? '#0f766e' : '#64748b';
+        ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        const cmp = p1Mode === 'once'
+          ? (p1BoxA === 1 ? 'a = 1（一致！）' : 'a = 0（不一致）')
+          : (p1BoxA === p1BoxB ? `a=${p1BoxA}, b=${p1BoxB}（a=b 一致！）` : `a=${p1BoxA}, b=${p1BoxB}（不一致）`);
+        ctx.fillText(cmp, w / 2, h - 4);
+      }
+
+      updateP1SimUI();
+    }
+
+    function updateP1SimUI() {
+      document.getElementById('p1-sim-counts').textContent = `${p1Trials}回 / ${p1Hits}回`;
+      if (p1Trials === 0) {
+        document.getElementById('p1-sim-rate').textContent = '--%';
+        document.getElementById('p1-sim-bar').style.width = '0%';
+      } else {
+        const rate = (p1Hits / p1Trials) * 100;
+        document.getElementById('p1-sim-rate').textContent = `${rate.toFixed(1)}%`;
+        document.getElementById('p1-sim-bar').style.width = `${Math.min(100, rate)}%`;
+      }
+    }
+
+    function runP1Trials(n) {
+      let lastRolls = [];
+      let lastA = 0, lastB = 0, lastOk = false;
+      const rollCount = p1Mode === 'once' ? 1 : 2;
+      for (let t = 0; t < n; t++) {
+        let a = 0, b = 0;
+        const rolls = [];
+        for (let r = 0; r < rollCount; r++) {
+          const d = 1 + Math.floor(Math.random() * 6);
+          rolls.push(d);
+          if (d === 1) { a++; b++; }
+          else if (d <= 3) { a++; }
+          else { b++; }
+        }
+        const ok = p1Mode === 'once' ? (a === 1) : (a === b);
+        p1Trials++;
+        if (ok) p1Hits++;
+        lastRolls = rolls; lastA = a; lastB = b; lastOk = ok;
+      }
+      p1Rolls = lastRolls; p1BoxA = lastA; p1BoxB = lastB;
+      const badge = document.getElementById('p1-last-badge');
+      badge.className = lastOk
+        ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      badge.textContent = lastOk ? '🎯 条件一致！' : '条件外';
+      drawP1Canvas();
+    }
+
+    document.querySelectorAll('.p1-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        p1Mode = btn.dataset.mode;
+        p1Rolls = []; p1BoxA = 0; p1BoxB = 0; p1Trials = 0; p1Hits = 0;
+        document.getElementById('p1-last-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        document.getElementById('p1-last-badge').textContent = 'まだ振っていません';
+        document.querySelectorAll('.p1-mode-btn').forEach(b => {
+          b.className = b === btn
+            ? 'p1-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition'
+            : 'p1-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+        });
+        drawP1Canvas();
+      });
+    });
+
+    document.getElementById('p1-roll-1').addEventListener('click', () => runP1Trials(1));
+    document.getElementById('p1-roll-20').addEventListener('click', () => runP1Trials(20));
+    document.getElementById('p1-roll-100').addEventListener('click', () => runP1Trials(100));
+    document.getElementById('p1-roll-reset').addEventListener('click', () => {
+      p1Rolls = []; p1BoxA = 0; p1BoxB = 0; p1Trials = 0; p1Hits = 0;
+      document.getElementById('p1-last-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      document.getElementById('p1-last-badge').textContent = 'まだ振っていません';
+      drawP1Canvas();
+    });
+
+    document.querySelectorAll('.p1-precheck').forEach(chk => {
+      chk.addEventListener('change', () => {
+        state.drafts.p1Checks[chk.dataset.key] = chk.checked;
+        saveState();
+      });
+    });
+
+    // =========================================================================
+    // 8. Canvas描画③：目標問題② 2024年[5] 9枚のカードから5枚（理論確率非表示）
+    // =========================================================================
+    let p2Mode = 'sum10'; // 'm5' | 'sum10'
+    let p2Selected = [];  // 最大5枚（値 1〜9）
+    let p2CardRects = [];
+    let p2Trials = 0;
+    let p2Hits = 0;
+
+    function drawP2Canvas() {
+      if (activeTab !== 'p2') return;
+      const env = prepareCanvas('canvas-p2');
+      if (!env) return;
+      const { ctx, w, h } = env;
+
+      const sorted = [...p2Selected].sort((a, b) => a - b);
+      const hasMinMax = sorted.length >= 2;
+      const minV = sorted.length > 0 ? sorted[0] : null;
+      const maxV = sorted.length > 0 ? sorted[sorted.length - 1] : null;
+
+      // 見出し
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(`1〜9のカードをタップして選ぼう（選択中：${sorted.length}/5枚）`, 14, 20);
+
+      // 9枚のカード配置
+      const padX = 12;
+      const gap = w < 420 ? 5 : 8;
+      const cardW = (w - padX * 2 - gap * 8) / 9;
+      const cardH = Math.min(82, Math.max(54, cardW * 1.35));
+      const baseY = 44;
+
+      p2CardRects = [];
+      for (let num = 1; num <= 9; num++) {
+        const isSel = p2Selected.includes(num);
+        const isMin = hasMinMax && num === minV;
+        const isMax = hasMinMax && num === maxV;
+        const isBetween = hasMinMax && num > minV && num < maxV;
+
+        const x = padX + (num - 1) * (cardW + gap);
+        const y = isSel ? baseY - 10 : baseY;
+        p2CardRects.push({ num, x, y: baseY - 12, w: cardW, h: cardH + 14 });
+
+        drawRoundRect(ctx, x, y, cardW, cardH, 8);
+        if (isMin || isMax) {
+          ctx.fillStyle = isMin ? '#eef2ff' : '#fff1f2';
+          ctx.fill();
+          ctx.strokeStyle = isMin ? '#4f46e5' : '#e11d48';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        } else if (isSel) {
+          ctx.fillStyle = '#ccfbf1';
+          ctx.fill();
+          ctx.strokeStyle = '#0d9488';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        } else if (isBetween) {
+          ctx.fillStyle = '#fefce8';
+          ctx.fill();
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isMin ? '#3730a3' : (isMax ? '#9f1239' : (isSel ? '#0f766e' : '#334155'));
+        ctx.font = `bold ${w < 380 ? '14' : '18'}px "Inter", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(num), x + cardW / 2, y + cardH / 2);
+
+        // m / M ラベル
+        if (isMin || isMax) {
+          ctx.fillStyle = isMin ? '#4f46e5' : '#e11d48';
+          ctx.font = `bold ${w < 380 ? '9' : '10'}px "Inter", sans-serif`;
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(isMin ? '最小m' : '最大M', x + cardW / 2, y + cardH + 14);
+        }
+      }
+
+      // 下段：選択したm〜Mの区間ブラケット＆間の枚数ガイド
+      const bracketY = baseY + cardH + 34;
+      if (hasMinMax) {
+        const betweenCount = maxV - minV - 1;
+        const lx = padX + (minV - 1) * (cardW + gap) + cardW / 2;
+        const rx = padX + (maxV - 1) * (cardW + gap) + cardW / 2;
+
+        ctx.strokeStyle = betweenCount >= 3 ? '#0d9488' : '#e11d48';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, bracketY);
+        ctx.lineTo(lx, bracketY + 8);
+        ctx.lineTo(rx, bracketY + 8);
+        ctx.lineTo(rx, bracketY);
+        ctx.stroke();
+
+        ctx.fillStyle = betweenCount >= 3 ? '#0f766e' : '#be123c';
+        ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        const midX = Math.max(85, Math.min(w - 85, (lx + rx) / 2));
+        ctx.fillText(`m=${minV} と M=${maxV} の間：${betweenCount}枚（M+m=${minV + maxV}）`, midX, bracketY + 26);
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('最小と最大の2枚（または5枚）をタップすると、間にあるカード枚数が黄色で表示されます', w / 2, bracketY + 18);
+      }
+
+      // 情報パネル更新
+      const infoEl = document.getElementById('p2-pick-info');
+      if (sorted.length === 0) {
+        infoEl.innerHTML = '上のカードをタップして、2枚以上（または5枚）選んでみよう。';
+      } else if (sorted.length === 1) {
+        infoEl.innerHTML = `選択中：<strong>[${sorted[0]}]</strong>（あと1枚以上選んで最小 $m$ と最大 $M$ を比べよう）`;
+      } else {
+        const betweenCount = maxV - minV - 1;
+        const canFive = betweenCount >= 3
+          ? `<span class="text-emerald-700 font-bold">間が ${betweenCount}枚 あり、5枚つくれます</span>`
+          : `<span class="text-rose-700 font-bold">間が ${betweenCount}枚 しかないため、あと3枚選べず不適です</span>`;
+        infoEl.innerHTML = `選択中：<strong>[${sorted.join(', ')}]</strong> → m=<strong>${minV}</strong>, M=<strong>${maxV}</strong>, M+m=<strong>${minV + maxV}</strong> ／ ${canFive}`;
+      }
+
+      // 実験カウンター更新
+      document.getElementById('p2-sim-counts').textContent = `${p2Trials}回 / ${p2Hits}回`;
+      if (p2Trials === 0) {
+        document.getElementById('p2-sim-rate').textContent = '--%';
+        document.getElementById('p2-sim-bar').style.width = '0%';
+      } else {
+        const rate = (p2Hits / p2Trials) * 100;
+        document.getElementById('p2-sim-rate').textContent = `${rate.toFixed(1)}%`;
+        document.getElementById('p2-sim-bar').style.width = `${Math.min(100, rate)}%`;
+      }
+    }
+
+    const p2CanvasEl = document.getElementById('canvas-p2');
+    p2CanvasEl.addEventListener('click', e => {
+      const rect = p2CanvasEl.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const hit = p2CardRects.find(c => mx >= c.x && mx <= c.x + c.w && my >= c.y && my <= c.y + c.h);
+      if (!hit) return;
+      if (p2Selected.includes(hit.num)) {
+        p2Selected = p2Selected.filter(v => v !== hit.num);
+      } else if (p2Selected.length < 5) {
+        p2Selected.push(hit.num);
+      }
+      renderMath(document.getElementById('p2-pick-info'));
+      drawP2Canvas();
+    });
+
+    function runP2Draws(times) {
+      let lastPick = [];
+      let lastOk = false;
+      for (let t = 0; t < times; t++) {
+        const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const picked = pool.slice(0, 5).sort((a, b) => a - b);
+        const minV = picked[0];
+        const maxV = picked[4];
+        const ok = p2Mode === 'm5' ? (maxV === 5) : (minV + maxV === 10);
+        p2Trials++;
+        if (ok) p2Hits++;
+        lastPick = picked;
+        lastOk = ok;
+      }
+      p2Selected = lastPick;
+      const badge = document.getElementById('p2-last-badge');
+      badge.className = lastOk
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      badge.textContent = lastOk ? '🎯 条件一致！' : '条件外';
+      drawP2Canvas();
+    }
+
+    document.querySelectorAll('.p2-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        p2Mode = btn.dataset.mode;
+        p2Trials = 0; p2Hits = 0;
+        document.getElementById('p2-last-badge').className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        document.getElementById('p2-last-badge').textContent = 'まだ引いていません';
+        document.querySelectorAll('.p2-mode-btn').forEach(b => {
+          b.className = b === btn
+            ? 'p2-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition'
+            : 'p2-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+        });
+        drawP2Canvas();
+      });
+    });
+
+    document.getElementById('p2-draw-1').addEventListener('click', () => runP2Draws(1));
+    document.getElementById('p2-draw-50').addEventListener('click', () => runP2Draws(50));
+    document.getElementById('p2-clear-pick').addEventListener('click', () => { p2Selected = []; drawP2Canvas(); });
+    document.getElementById('p2-reset-sim').addEventListener('click', () => {
+      p2Trials = 0; p2Hits = 0;
+      document.getElementById('p2-last-badge').className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      document.getElementById('p2-last-badge').textContent = 'まだ引いていません';
+      drawP2Canvas();
+    });
+
+    document.querySelectorAll('.p2-pair-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        state.drafts.p2Pairs[sel.dataset.pair] = sel.value;
+        saveState();
+      });
+    });
+
+    // =========================================================================
+    // 9. Canvas描画④：目標問題③ 2023年[5] 9個の玉から3個（理論確率非表示）
+    // =========================================================================
+    const P3_COLOR_POOL = ['R', 'R', 'R', 'R', 'O', 'O', 'O', 'O', 'O']; // 赤4・他5
+    const P3_DIGIT_POOL = [1, 1, 1, 2, 2, 2, 3, 3, 4];                   // 1×3, 2×3, 3×2, 4×1
+    const P3_DIGIT_LIMIT = { 1: 3, 2: 3, 3: 2, 4: 1 };
+
+    let p3Mode = 'sum4'; // 'red3' | 'sum4' | 'sum5'
+    let p3Trials = 0;
+    let p3Hits = 0;
+    let p3LastDrawn = []; // color: ['R','O',...] or digit: [1,2,3]
+    let p3PickedDigits = [];
+
+    function drawP3Canvas() {
+      if (activeTab !== 'p3') return;
+      const env = prepareCanvas('canvas-p3');
+      if (!env) return;
+      const { ctx, w, h } = env;
+
+      const isColorMode = (p3Mode === 'red3');
+      const isWide = w >= 480;
+      const bagX = 16;
+      const bagY = 30;
+      const bagW = isWide ? Math.floor(w * 0.50) : w - 32;
+      const bagH = isWide ? h - 46 : 112;
+
+      drawRoundRect(ctx, bagX, bagY, bagW, bagH, 20);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(
+        isColorMode ? '袋の中（色で見る）：赤4個・他5個（計9個）' : '袋の中（数字で見る）：1×3, 2×3, 3×2, 4×1（計9個）',
+        bagX + 10, bagY - 10
+      );
+
+      // 袋の中の9個の玉（3×3 / 5×2）
+      const items = isColorMode ? P3_COLOR_POOL : P3_DIGIT_POOL;
+      const cols = isWide ? 3 : 5;
+      const rows = Math.ceil(9 / cols);
+      const stepX = (bagW - 28) / cols;
+      const stepY = (bagH - 22) / rows;
+      const r = Math.max(12, Math.min(20, Math.min(stepX, stepY) * 0.40));
+
+      const digitPalette = {
+        1: ['#14b8a6', '#99f6e4', '#0f766e', '#0f766e'],
+        2: ['#6366f1', '#c7d2fe', '#3730a3', '#3730a3'],
+        3: ['#f59e0b', '#fde68a', '#b45309', '#b45309'],
+        4: ['#e11d48', '#fecdd3', '#9f1239', '#9f1239']
+      };
+
+      items.forEach((val, idx) => {
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+        const inRow = row === rows - 1 ? 9 - row * cols : cols;
+        const sx = bagX + bagW / 2 - ((inRow - 1) * stepX) / 2;
+        const sy = bagY + bagH / 2 - ((rows - 1) * stepY) / 2;
+        const cx = sx + col * stepX;
+        const cy = sy + row * stepY;
+        if (isColorMode) {
+          if (val === 'R') drawSphere(ctx, cx, cy, r, '#e11d48', '#fda4af', '#9f1239', '#881337', '赤', '#ffffff', 1.3);
+          else drawSphere(ctx, cx, cy, r, '#94a3b8', '#f1f5f9', '#475569', '#475569', '他', '#ffffff', 1.3);
+        } else {
+          const [main, light, dark, st] = digitPalette[val];
+          drawSphere(ctx, cx, cy, r, main, light, dark, st, String(val), '#ffffff', 1.3);
+        }
+      });
+
+      // 取り出しトレイ
+      const tx = isWide ? bagX + bagW + 18 : 16;
+      const ty = isWide ? bagY : bagY + bagH + 16;
+      const tw = isWide ? w - tx - 16 : w - 32;
+      const th = isWide ? bagH : h - ty - 10;
+
+      drawRoundRect(ctx, tx, ty, tw, th, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('取り出した3個', tx + 14, ty + 20);
+
+      const slotR = isWide ? 20 : 16;
+      const slotY = isWide ? ty + 78 : ty + 48;
+      const gap = Math.min(58, (tw - 30) / 3);
+      const startX = tx + tw / 2 - gap;
+      for (let i = 0; i < 3; i++) {
+        const val = p3LastDrawn[i];
+        const sx = startX + i * gap;
+        if (val === undefined) {
+          ctx.beginPath();
+          ctx.arc(sx, slotY, slotR, 0, Math.PI * 2);
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 13px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', sx, slotY + 1);
+        } else if (isColorMode) {
+          if (val === 'R') drawSphere(ctx, sx, slotY, slotR, '#e11d48', '#fda4af', '#9f1239', '#2563eb', '赤', '#ffffff', 2.4);
+          else drawSphere(ctx, sx, slotY, slotR, '#94a3b8', '#f1f5f9', '#475569', '#2563eb', '他', '#ffffff', 2.4);
+        } else {
+          const [main, light, dark] = digitPalette[val];
+          drawSphere(ctx, sx, slotY, slotR, main, light, dark, '#2563eb', String(val), '#ffffff', 2.4);
+        }
+      }
+
+      if (p3LastDrawn.length === 3) {
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 12px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        const txt = isColorMode
+          ? `赤の個数：${p3LastDrawn.filter(v => v === 'R').length}個`
+          : `和：${p3LastDrawn.join(' + ')} = ${p3LastDrawn.reduce((a, b) => a + b, 0)}`;
+        ctx.fillText(txt, tx + tw / 2, isWide ? ty + 132 : ty + 78);
+      }
+
+      if (isWide) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('※色と数字は別視点で表示しています', tx + tw / 2, ty + th - 16);
+      }
+
+      // 実験カウンター更新
+      document.getElementById('p3-sim-counts').textContent = `${p3Trials}回 / ${p3Hits}回`;
+      if (p3Trials === 0) {
+        document.getElementById('p3-sim-rate').textContent = '--%';
+        document.getElementById('p3-sim-bar').style.width = '0%';
+      } else {
+        const rate = (p3Hits / p3Trials) * 100;
+        document.getElementById('p3-sim-rate').textContent = `${rate.toFixed(1)}%`;
+        document.getElementById('p3-sim-bar').style.width = `${Math.min(100, rate)}%`;
+      }
+    }
+
+    function runP3Draws(times) {
+      const isColorMode = (p3Mode === 'red3');
+      let lastRes = [];
+      let lastOk = false;
+
+      for (let t = 0; t < times; t++) {
+        const pool = isColorMode ? [...P3_COLOR_POOL] : [...P3_DIGIT_POOL];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const picked = pool.slice(0, 3);
+        if (!isColorMode) picked.sort((a, b) => a - b);
+
+        let ok = false;
+        if (p3Mode === 'red3') ok = picked.every(v => v === 'R');
+        else if (p3Mode === 'sum4') ok = picked.reduce((a, b) => a + b, 0) === 4;
+        else ok = picked.reduce((a, b) => a + b, 0) === 5;
+
+        p3Trials++;
+        if (ok) p3Hits++;
+        lastRes = picked;
+        lastOk = ok;
+      }
+
+      p3LastDrawn = lastRes;
+      const badge = document.getElementById('p3-last-badge');
+      badge.className = lastOk
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      badge.textContent = lastOk ? '🎯 条件一致！' : '条件外';
+      drawP3Canvas();
+    }
+
+    document.querySelectorAll('.p3-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        p3Mode = btn.dataset.mode;
+        p3Trials = 0; p3Hits = 0; p3LastDrawn = [];
+        document.getElementById('p3-last-badge').className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        document.getElementById('p3-last-badge').textContent = 'まだ引いていません';
+        document.querySelectorAll('.p3-mode-btn').forEach(b => {
+          b.className = b === btn
+            ? 'p3-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition'
+            : 'p3-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+        });
+        drawP3Canvas();
+      });
+    });
+
+    document.getElementById('p3-draw-1').addEventListener('click', () => runP3Draws(1));
+    document.getElementById('p3-draw-50').addEventListener('click', () => runP3Draws(50));
+    document.getElementById('p3-reset-sim').addEventListener('click', () => {
+      p3Trials = 0; p3Hits = 0; p3LastDrawn = [];
+      document.getElementById('p3-last-badge').className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      document.getElementById('p3-last-badge').textContent = 'まだ引いていません';
+      drawP3Canvas();
+    });
+
+    // 数字3つの和エクスプローラー
+    function updateP3DigitExplorer() {
+      const sorted = [...p3PickedDigits].sort((a, b) => a - b);
+      document.getElementById('p3-picked-digits').textContent = sorted.length ? `{${sorted.join(', ')}}` : '未選択';
+      if (sorted.length === 0) {
+        document.getElementById('p3-picked-sum').textContent = '--';
+      } else {
+        const sum = sorted.reduce((a, b) => a + b, 0);
+        document.getElementById('p3-picked-sum').textContent = sorted.length === 3 ? `${sum}（${sum === 4 || sum === 5 ? '目標の和!' : '対象外'}）` : `${sum}（途中）`;
+      }
+    }
+
+    document.querySelectorAll('.p3-digit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = parseInt(btn.dataset.digit, 10);
+        if (p3PickedDigits.length >= 3) p3PickedDigits = [];
+        const used = p3PickedDigits.filter(x => x === d).length;
+        if (used >= P3_DIGIT_LIMIT[d]) return;
+        p3PickedDigits.push(d);
+        updateP3DigitExplorer();
+      });
+    });
+
+    document.getElementById('p3-clear-digits').addEventListener('click', () => {
+      p3PickedDigits = [];
+      updateP3DigitExplorer();
+    });
+
+    // ドラフトUI同期
+    function syncDraftUI() {
+      document.querySelectorAll('.p1-precheck').forEach(chk => {
+        chk.checked = !!(state.drafts.p1Checks && state.drafts.p1Checks[chk.dataset.key]);
+      });
+      document.querySelectorAll('.p2-pair-select').forEach(sel => {
+        sel.value = (state.drafts.p2Pairs && state.drafts.p2Pairs[sel.dataset.pair]) || '';
+      });
+      document.querySelectorAll('.p3-qc-btn').forEach(btn => {
+        const key = btn.dataset.q === '1' ? 'p3Q1' : 'p3Q2';
+        const selected = state.drafts[key] === btn.dataset.val;
+        btn.className = selected
+          ? 'p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-800 text-xs font-bold transition'
+          : 'p3-qc-btn flex-1 py-1.5 px-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition';
+      });
+    }
+
+    document.querySelectorAll('.p3-qc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.q === '1' ? 'p3Q1' : 'p3Q2';
+        state.drafts[key] = btn.dataset.val;
+        syncDraftUI();
+        saveState();
+      });
+    });
+
+    // 全Canvas再描画 & リサイズ対応
+    function redrawAllCanvases() {
+      drawPrepRules();
+      drawP1Canvas();
+      drawP2Canvas();
+      drawP3Canvas();
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redrawAllCanvases, 80);
+    });
+
+    // =========================================================================
+    // 10. 振り返りシート & ワンクリックコピー
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderReflection() {
+      const sumEl = document.getElementById('reflect-summary');
+      sumEl.innerHTML = ['p1', 'p2', 'p3'].map(k => {
+        const p = PROBLEMS_DATA[k];
+        const h1Open = p.sub1.hints.filter(h => state.openedHints[h.id]).length;
+        const h2Open = p.sub2.hints.filter(h => state.openedHints[h.id]).length;
+        const s1Done = !!state.subDone[`${k}-1`];
+        const s2Done = !!state.subDone[`${k}-2`];
+        const m1 = escapeHtml((state.subMemo[`${k}-1`] || '').trim());
+        const m2 = escapeHtml((state.subMemo[`${k}-2`] || '').trim());
+        const ev = EVAL_OPTIONS.find(o => o.key === state.evals[k]);
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+            <div class="font-bold text-sm text-slate-800">${p.title}</div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <div>(1)：${s1Done ? '✅済' : '未'} ／ ヒント ${h1Open}/${p.sub1.hints.length}${m1 ? `<div class="text-[11px] text-slate-500 bg-white rounded px-2 py-0.5 mt-0.5 border border-slate-200 truncate">メモ：${m1}</div>` : ''}</div>
+              <div>(2)：${s2Done ? '✅済' : '未'} ／ ヒント ${h2Open}/${p.sub2.hints.length}${m2 ? `<div class="text-[11px] text-slate-500 bg-white rounded px-2 py-0.5 mt-0.5 border border-slate-200 truncate">メモ：${m2}</div>` : ''}</div>
+            </div>
+            <div class="text-xs pt-0.5">
+              ${ev ? `<span class="inline-block px-2 py-0.5 rounded-full border font-bold ${ev.cls}">${ev.label}</span>` : '<span class="text-slate-400">手ごたえ：未選択</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const wpEl = document.getElementById('weak-points-list');
+      wpEl.innerHTML = WEAK_POINTS.map(wp => {
+        const checked = state.weakPoints.includes(wp);
+        return `<button type="button" class="wp-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition ${checked ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'}" data-wp="${wp}">${checked ? '✓ ' : '+ '}${wp}</button>`;
+      }).join('');
+
+      wpEl.querySelectorAll('.wp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wp = btn.dataset.wp;
+          if (state.weakPoints.includes(wp)) {
+            state.weakPoints = state.weakPoints.filter(x => x !== wp);
+          } else {
+            state.weakPoints.push(wp);
+          }
+          saveState();
+        });
+      });
+
+      const prepOpenedCount = ['prep1', 'prep2', 'prep3'].filter(k => state.openedPrepAns[k]).length;
+      const parts = ['p1', 'p2', 'p3'].map((k, idx) => {
+        const num = ['①', '②', '③'][idx];
+        const ev = EVAL_OPTIONS.find(o => o.key === state.evals[k]);
+        const s1 = state.subDone[`${k}-1`] ? '1済' : '1未';
+        const s2 = state.subDone[`${k}-2`] ? '2済' : '2未';
+        const status = ev ? ev.label : `${s1}・${s2}`;
+        return `${num}${status}`;
+      });
+      const wpText = state.weakPoints.length ? `\n講義で確認したい点：${state.weakPoints.join('・')}` : '';
+      document.getElementById('report-textarea').value = `【第4日 確率 講義前チェック】予習解答確認 ${prepOpenedCount}/3｜${parts.join(' / ')}${wpText}`;
+    }
+
+    document.getElementById('copy-report-btn').addEventListener('click', () => {
+      const ta = document.getElementById('report-textarea');
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-report-label');
+        label.textContent = 'コピーしました！';
+        setTimeout(() => label.textContent = 'ワンクリックコピー', 1800);
+      } catch (e) {}
+    });
+
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('reset-all-btn').addEventListener('click', () => resetModal.classList.remove('hidden'));
+    document.getElementById('reset-cancel-btn').addEventListener('click', () => resetModal.classList.add('hidden'));
+    document.getElementById('reset-confirm-btn').addEventListener('click', () => {
+      state = defaultState();
+      syncPrepAccordions();
+      saveState();
+      ['p1', 'p2', 'p3'].forEach(k => renderProblemSteps(k));
+      syncDraftUI();
+      renderMath(document.body);
+      resetModal.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 11. 初期化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      ['p1', 'p2', 'p3'].forEach(k => renderProblemSteps(k));
+      syncPrepAccordions();
+      syncDraftUI();
+      updateP3DigitExplorer();
+      updateProgressUI();
+      renderReflection();
+      updateTimerUI();
+      redrawAllCanvases();
+      setTimeout(() => renderMath(document.body), 180);
+    });
+    window.addEventListener('load', () => {
+      renderMath(document.body);
+      redrawAllCanvases();
+    });
+  </script>
+</body>
+</html>
